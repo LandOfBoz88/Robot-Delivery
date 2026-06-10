@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instacart Robot Delivery Experience</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; background:#f7f7f5; color:#242529; }
+    .topbar { height:72px; background:white; display:flex; align-items:center; justify-content:center; border-bottom:1px solid #e7e7e2; }
+    .logo { font-weight:800; font-size:28px; color:#0aad0a; letter-spacing:-.8px; }
+    .logo:before { content:"✦ "; color:#ff7f32; }
+    .wrap { max-width:1160px; margin:0 auto; padding:28px 24px 56px; }
+    .tabs { display:flex; gap:10px; margin-bottom:22px; flex-wrap:wrap; }
+    .tab { border:1px solid #d9d9d3; background:white; border-radius:999px; padding:10px 16px; font-weight:700; cursor:pointer; }
+    .tab.active { background:#0aad0a; color:white; border-color:#0aad0a; }
+    .checkout { display:grid; grid-template-columns:1fr 360px; gap:24px; align-items:start; }
+    .card { background:white; border:1px solid #e1e1dc; border-radius:14px; box-shadow:0 1px 2px rgba(0,0,0,.04); margin-bottom:20px; overflow:hidden; }
+    .pad { padding:22px; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { font-size:30px; letter-spacing:-1px; margin-bottom:8px; }
+    h2 { font-size:22px; margin-bottom:16px; letter-spacing:-.4px; }
+    h3 { font-size:16px; margin-bottom:4px; }
+    .muted { color:#6b6f76; font-size:14px; line-height:1.4; }
+    .address { display:flex; justify-content:space-between; gap:16px; align-items:center; }
+    .chev { color:#8a8f98; font-size:24px; }
+    .option { border:1px solid #d9d9d3; border-radius:14px; padding:16px; margin-top:12px; display:grid; grid-template-columns:40px 1fr auto; gap:14px; align-items:start; cursor:pointer; transition:.15s ease; }
+    .option:hover { border-color:#0aad0a; }
+    .option.selected { border:2px solid #242529; background:#fbfff8; }
+    .icon { width:36px; height:36px; border-radius:10px; background:#f2f4ef; display:flex; align-items:center; justify-content:center; font-size:20px; }
+    .price { font-weight:800; white-space:nowrap; }
+    .tag { display:inline-flex; background:#e7f8df; color:#176b16; font-size:12px; font-weight:800; border-radius:999px; padding:5px 9px; margin-top:10px; }
+    .help { margin-top:12px; padding:12px; border-radius:12px; background:#f6f7f2; font-size:13px; line-height:1.45; }
+    .summary-row { display:flex; justify-content:space-between; margin:11px 0; font-size:14px; }
+    .total { border-top:1px solid #e5e5df; padding-top:14px; margin-top:14px; font-weight:800; font-size:18px; }
+    .green { color:#0aad0a; }
+    .cta { width:100%; border:0; border-radius:999px; padding:15px 18px; font-weight:800; background:#0aad0a; color:white; font-size:16px; cursor:pointer; margin-top:16px; }
+    .cta.secondary { background:white; color:#242529; border:1px solid #d9d9d3; }
+    .small-note { font-size:12px; color:#686d72; line-height:1.45; margin-top:14px; }
+
+    .phone-stage { display:flex; justify-content:center; }
+    .phone { width:390px; min-height:760px; background:#111; border-radius:44px; padding:12px; box-shadow:0 24px 60px rgba(0,0,0,.24); }
+    .screen { background:#fbfbf8; border-radius:34px; min-height:736px; overflow:hidden; border:1px solid #2b2b2b; display:flex; flex-direction:column; }
+    .phone-top { height:44px; background:white; display:flex; align-items:center; justify-content:space-between; padding:0 18px; border-bottom:1px solid #ecece7; font-size:12px; font-weight:800; }
+    .phone-title { padding:18px; background:white; border-bottom:1px solid #ecece7; }
+    .phone-title h2 { margin:0 0 4px; font-size:22px; }
+    .mobile-section {
+      padding: 16px;
+      background: white;
+      border-bottom: 1px solid #ecece7;
+    }
+    .mobile-section.soft {
+      background: #fbfbf8;
+    }
+    .mobile-row {
+      display:flex;
+      justify-content:space-between;
+      gap:14px;
+      align-items:center;
+    }
+    .mobile-option {
+      border:1px solid #d9d9d3;
+      border-radius:16px;
+      padding:14px;
+      display:grid;
+      grid-template-columns:38px 1fr auto;
+      gap:12px;
+      align-items:start;
+      margin-top:10px;
+      background:white;
+      cursor:pointer;
+    }
+    .mobile-option.selected {
+      border:2px solid #242529;
+      background:#fbfff8;
+    }
+    .mobile-icon {
+      width:36px;
+      height:36px;
+      border-radius:11px;
+      background:#f2f4ef;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:20px;
+    }
+    .mobile-price {
+      font-weight:900;
+      white-space:nowrap;
+      font-size:14px;
+    }
+    .mobile-help {
+      margin-top:10px;
+      padding:10px;
+      border-radius:12px;
+      background:#f6f7f2;
+      font-size:12px;
+      line-height:1.4;
+      color:#565b61;
+    }
+    .summary-sheet {
+      margin-top:auto;
+      background:white;
+      border-top:1px solid #ecece7;
+      padding:16px;
+      box-shadow:0 -8px 24px rgba(0,0,0,.06);
+    }
+    .compact-summary {
+      display:grid;
+      gap:8px;
+      margin-bottom:12px;
+    }
+    .compact-line {
+      display:flex;
+      justify-content:space-between;
+      font-size:13px;
+      color:#565b61;
+    }
+    .compact-total {
+      display:flex;
+      justify-content:space-between;
+      font-size:18px;
+      font-weight:900;
+      padding-top:10px;
+      border-top:1px solid #ecece7;
+      margin-top:4px;
+    }
+    .phone-map { height:270px; background:linear-gradient(90deg,transparent 47%,rgba(255,255,255,.55) 50%,transparent 53%),linear-gradient(0deg,transparent 47%,rgba(255,255,255,.55) 50%,transparent 53%),#dff0d8; position:relative; overflow:hidden; }
+    .road { position:absolute; background:#f5f1e8; border:1px solid #ddd7c7; }
+    .road.one { width:120%; height:52px; top:122px; left:-24px; transform:rotate(-13deg); }
+    .road.two { width:54px; height:120%; top:-20px; left:220px; transform:rotate(8deg); }
+    .route { position:absolute; left:74px; top:146px; width:235px; height:76px; border-top:5px dotted #0aad0a; border-right:5px dotted #0aad0a; border-radius:0 45px 0 0; }
+    .pin { position:absolute; width:34px; height:34px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.16); }
+    .store { left:48px; top:132px; }
+    .home { right:42px; top:62px; }
+    .robot { position:absolute; left:184px; top:114px; width:42px; height:58px; border:3px solid #242529; background:white; border-radius:12px 12px 8px 8px; display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow:0 8px 22px rgba(0,0,0,.22); }
+    .robot:before,.robot:after { content:""; position:absolute; bottom:-10px; width:13px; height:13px; border-radius:50%; background:#242529; }
+    .robot:before { left:3px; } .robot:after { right:3px; }
+    .content { padding:16px; display:grid; gap:14px; }
+    .status { background:white; border:1px solid #e3e3dc; border-radius:18px; padding:18px; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .pill { border-radius:999px; padding:6px 10px; background:#e7f8df; color:#176b16; font-size:12px; font-weight:800; white-space:nowrap; }
+    .steps { display:grid; gap:12px; }
+    .step { display:grid; grid-template-columns:26px 1fr; gap:10px; align-items:start; font-size:14px; }
+    .dot { width:24px; height:24px; border-radius:50%; background:#0aad0a; color:white; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; }
+    .dot.pending { background:#d9d9d3; color:#777; }
+    .arrival-hero { height:250px; border-radius:22px; border:1px solid #dfe9d9; background:linear-gradient(180deg,#eef8e9,#fff); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+    .big-robot { width:120px; height:160px; border-radius:28px 28px 16px 16px; border:4px solid #242529; background:white; position:relative; display:flex; align-items:center; justify-content:center; font-size:60px; box-shadow:0 18px 30px rgba(0,0,0,.16); transition:.2s ease; }
+    .big-robot:before,.big-robot:after { content:""; position:absolute; bottom:-18px; width:32px; height:32px; background:#242529; border-radius:50%; }
+    .big-robot:before { left:12px; } .big-robot:after { right:12px; }
+    .big-robot.open { transform:translateX(-26px); }
+    .door { position:absolute; width:84px; height:112px; border-radius:16px; background:#e7f8df; border:3px solid #0aad0a; transform:translateX(58px); display:flex; align-items:center; justify-content:center; color:#176b16; font-weight:900; }
+    .code { border:1px dashed #b8b8b2; border-radius:18px; padding:18px; text-align:center; background:white; }
+    .code-num { font-size:34px; letter-spacing:8px; font-weight:900; margin:8px 0; }
+    .stars { font-size:34px; letter-spacing:2px; margin:14px 0; }
+    textarea { width:100%; min-height:110px; border:1px solid #d9d9d3; border-radius:14px; padding:14px; font-size:15px; resize:none; font-family:inherit; }
+
+    .live-map {
+      height: 390px;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(10,173,10,.10) 0 12%, transparent 13%),
+        radial-gradient(circle at 82% 76%, rgba(10,173,10,.10) 0 10%, transparent 11%),
+        #dff0d8;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid #ecece7;
+    }
+    .map-road {
+      position:absolute;
+      background:#f5f1e8;
+      border:1px solid #ddd7c7;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+    }
+    .map-road.main { width: 130%; height: 58px; top: 188px; left: -48px; transform: rotate(-14deg); }
+    .map-road.vert { width: 54px; height: 120%; top: -28px; left: 224px; transform: rotate(7deg); }
+    .map-road.side { width: 90%; height: 42px; top: 74px; left: 54px; transform: rotate(13deg); opacity:.95; }
+    .route-svg {
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+    }
+    .route-line {
+      fill:none;
+      stroke:#0aad0a;
+      stroke-width:7;
+      stroke-linecap:round;
+      stroke-dasharray:10 10;
+      filter: drop-shadow(0 2px 3px rgba(10,173,10,.25));
+    }
+    .route-complete {
+      fill:none;
+      stroke:#087e08;
+      stroke-width:7;
+      stroke-linecap:round;
+      stroke-dasharray:1000;
+      transition: stroke-dashoffset .4s ease;
+      filter: drop-shadow(0 2px 3px rgba(10,173,10,.30));
+    }
+    .live-pin {
+      position:absolute;
+      width:36px;
+      height:36px;
+      border-radius:50%;
+      background:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 5px 16px rgba(0,0,0,.18);
+      z-index:2;
+    }
+    .live-store { left:42px; top:210px; }
+    .live-home { right:38px; top:74px; }
+    .live-robot {
+      position:absolute;
+      width:46px;
+      height:62px;
+      border:3px solid #242529;
+      background:white;
+      border-radius:13px 13px 9px 9px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:24px;
+      box-shadow:0 9px 24px rgba(0,0,0,.24);
+      z-index:3;
+      transition: left .45s ease, top .45s ease;
+    }
+    .live-robot:before,.live-robot:after {
+      content:"";
+      position:absolute;
+      bottom:-10px;
+      width:13px;
+      height:13px;
+      border-radius:50%;
+      background:#242529;
+    }
+    .live-robot:before { left:4px; }
+    .live-robot:after { right:4px; }
+    .pulse {
+      position:absolute;
+      inset:-13px;
+      border:2px solid rgba(10,173,10,.42);
+      border-radius:18px;
+      animation:pulse 1.7s infinite;
+    }
+    @keyframes pulse {
+      0% { transform:scale(.88); opacity:.8; }
+      100% { transform:scale(1.22); opacity:0; }
+    }
+    .map-chip {
+      position:absolute;
+      left:16px;
+      top:16px;
+      background:white;
+      border:1px solid #e3e3dc;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      font-weight:800;
+      box-shadow:0 4px 14px rgba(0,0,0,.10);
+      z-index:4;
+    }
+    .map-actions {
+      position:absolute;
+      right:14px;
+      bottom:14px;
+      display:grid;
+      gap:8px;
+      z-index:4;
+    }
+    .map-action {
+      width:42px;
+      height:42px;
+      border-radius:50%;
+      background:white;
+      border:1px solid #e3e3dc;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px;
+      box-shadow:0 4px 14px rgba(0,0,0,.12);
+    }
+    .progress-control {
+      display:flex;
+      gap:10px;
+      align-items:center;
+      margin-top:4px;
+    }
+    .progress-track {
+      flex:1;
+      height:8px;
+      border-radius:999px;
+      background:#e3e3dc;
+      overflow:hidden;
+    }
+    .progress-fill {
+      height:100%;
+      background:#0aad0a;
+      border-radius:999px;
+      transition:width .35s ease;
+    }
+    .ghost-button {
+      border:1px solid #d9d9d3;
+      background:white;
+      border-radius:999px;
+      padding:10px 12px;
+      font-weight:800;
+      cursor:pointer;
+    }
+    @media(max-width:900px){ .checkout{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState} = React;
+
+function TopBar(){ return <div className="topbar"><div className="logo">instacart</div></div> }
+
+const options = [
+  {id:"priority", icon:"⚡", title:"Priority", time:"11:20am–12:20pm", price:"$4.99"},
+  {id:"robot", icon:"🤖", title:"Robot Delivery", time:"20–30 min", price:"$0", sub:"Best for small orders", tag:"Pilot discount"},
+  {id:"fast", icon:"🚗", title:"Fast", time:"11:50am–12:51pm", price:"$2.99"},
+  {id:"schedule", icon:"📅", title:"Schedule and save", time:"As soon as 1pm today", price:"$1.99"}
+];
+
+function Checkout({next}) {
+  const [selected,setSelected] = useState("robot");
+  const fees = {priority:4.99, robot:0, fast:2.99, schedule:1.99};
+  const fee = fees[selected] ?? 0;
+  const total = (31.14 + 3.99 + 2.68 + fee).toFixed(2);
+
+  return <div className="phone-stage"><div className="phone"><div className="screen">
+    <div className="phone-top"><span>9:41</span><span>5G 🔋</span></div>
+
+    <div className="phone-title">
+      <h2>Checkout</h2>
+      <div className="muted">Costco · 6 items</div>
+    </div>
+
+    <div className="mobile-section">
+      <div className="mobile-row">
+        <div>
+          <h3>Deliver to</h3>
+          <div className="muted">15835 28th Ave NE</div>
+          <div className="muted">Leave at the door</div>
+        </div>
+        <div className="chev">›</div>
+      </div>
+    </div>
+
+    <div className="mobile-section soft">
+      <h3>Choose delivery time</h3>
+      {options.map(o => <div key={o.id} onClick={()=>setSelected(o.id)} className={"mobile-option "+(selected===o.id?"selected":"")}>
+        <div className="mobile-icon">{o.icon}</div>
+        <div>
+          <h3>{o.title}</h3>
+          <div className="muted">{o.time}</div>
+          {o.sub && <div className="muted">{o.sub}</div>}
+          {o.tag && <div className="tag">{o.tag}</div>}
+          {o.id==="robot" && selected==="robot" && (
+            <div className="mobile-help">
+              A small robot will bring your order to your address. Track it live and unlock it when it arrives.
+            </div>
+          )}
+        </div>
+        <div className="mobile-price">{o.price}</div>
+      </div>)}
+    </div>
+
+    <div className="mobile-section">
+      <div className="mobile-row">
+        <div>
+          <h3>Pay with</h3>
+          <div className="muted">Google Pay</div>
+        </div>
+        <div className="chev">›</div>
+      </div>
+    </div>
+
+    <div className="summary-sheet">
+      <div className="compact-summary">
+        <div className="compact-line"><span>Items</span><span>$31.14</span></div>
+        <div className="compact-line"><span>Delivery</span><span>${fee.toFixed(2)}</span></div>
+        <div className="compact-line"><span>Service fee</span><span>$3.99</span></div>
+        <div className="compact-line"><span>Taxes and fees</span><span>$2.68</span></div>
+        <div className="compact-total"><span>Total</span><span>${total}</span></div>
+      </div>
+      {selected === "robot" && <div className="tag">You’re saving up to $4.99</div>}
+      <button className="cta" onClick={next}>Place order</button>
+    </div>
+  </div></div></div>
+}
+
+function Tracking({next}) {
+  const routePoints = [
+    { left: 48, top: 214, eta: "21 min", title: "Leaving the store", detail: "Your robot has started the delivery." },
+    { left: 104, top: 199, eta: "18 min", title: "On the way", detail: "Your robot is moving along the approved route." },
+    { left: 158, top: 182, eta: "14 min", title: "On the way", detail: "Your order is locked inside Robot IC-A12." },
+    { left: 214, top: 162, eta: "10 min", title: "Halfway there", detail: "Your robot is making steady progress." },
+    { left: 260, top: 132, eta: "6 min", title: "Getting close", detail: "Your robot is approaching your neighborhood." },
+    { left: 300, top: 102, eta: "3 min", title: "Arriving soon", detail: "Please meet your robot near your front walk." },
+    { left: 326, top: 80, eta: "Now", title: "Your order has arrived", detail: "Unlock the robot to get your groceries." }
+  ];
+  const [idx,setIdx] = useState(2);
+  const p = routePoints[idx];
+  const arrived = idx === routePoints.length - 1;
+  const progress = Math.round((idx / (routePoints.length - 1)) * 100);
+
+  const advance = () => {
+    if (arrived) next();
+    else setIdx(idx + 1);
+  };
+
+  return <div className="phone-stage"><div className="phone"><div className="screen">
+    <div className="phone-top"><span>9:41</span><span>5G 🔋</span></div>
+    <div className="phone-title"><h2>{p.title}</h2><div className="muted">Costco · 6 items · Robot IC-A12</div></div>
+
+    <div className="live-map">
+      <div className="map-road main"></div>
+      <div className="map-road vert"></div>
+      <div className="map-road side"></div>
+      <div className="map-chip">Live robot location</div>
+
+      <svg className="route-svg" viewBox="0 0 390 390" preserveAspectRatio="none">
+        <path className="route-line" d="M64 232 C120 206, 168 198, 214 170 S294 118, 344 92" />
+        <path
+          className="route-complete"
+          d="M64 232 C120 206, 168 198, 214 170 S294 118, 344 92"
+          pathLength="100"
+          style={{strokeDasharray: 100, strokeDashoffset: 100 - progress}}
+        />
+      </svg>
+
+      <div className="live-pin live-store">🏬</div>
+      <div className="live-pin live-home">🏠</div>
+      <div className="live-robot" style={{left: p.left, top: p.top}}>
+        <div className="pulse"></div>
+        🥕
+      </div>
+
+      <div className="map-actions">
+        <div className="map-action">⌖</div>
+        <div className="map-action">＋</div>
+      </div>
+    </div>
+
+    <div className="content">
+      <div className="status">
+        <div className="row">
+          <div>
+            <h3>{p.detail}</h3>
+            <div className="muted">{arrived ? "Tap unlock when you’re next to the robot." : "We’ll notify you when it arrives."}</div>
+          </div>
+          <div className="pill">ETA {p.eta}</div>
+        </div>
+      </div>
+
+      <div className="progress-control">
+        <button className="ghost-button" onClick={() => setIdx(Math.max(0, idx - 1))}>Back</button>
+        <div className="progress-track"><div className="progress-fill" style={{width: progress + "%"}}></div></div>
+        <button className="ghost-button" onClick={() => setIdx(Math.min(routePoints.length - 1, idx + 1))}>Move</button>
+      </div>
+
+      <div className="steps">
+        <div className="step"><div className="dot">✓</div><div><h3>Order picked</h3><div className="muted">Your items are ready.</div></div></div>
+        <div className="step"><div className="dot">✓</div><div><h3>Robot loaded</h3><div className="muted">Your order is locked inside.</div></div></div>
+        <div className="step"><div className={arrived ? "dot" : "dot pending"}>{arrived ? "✓" : "3"}</div><div><h3>{arrived ? "Arrived" : "On the way"}</h3><div className="muted">{arrived ? "Ready to unlock." : "Track the robot live on the map."}</div></div></div>
+      </div>
+
+      <button className="cta" onClick={advance}>{arrived ? "Unlock robot" : "Continue demo"}</button>
+      <button className="cta secondary">Contact support</button>
+    </div>
+  </div></div></div>
+}
+
+function Unlock({next}) {
+  const [unlocked,setUnlocked] = useState(false);
+  return <div className="phone-stage"><div className="phone"><div className="screen">
+    <div className="phone-top"><span>9:41</span><span>5G 🔋</span></div>
+    <div className="phone-title"><h2>{unlocked ? "Compartment open" : "Unlock your order"}</h2><div className="muted">Robot IC-A12 is waiting outside</div></div>
+    <div className="content">
+      <div className="arrival-hero">
+        <div className={"big-robot "+(unlocked?"open":"")}>🥕</div>
+        {unlocked && <div className="door">OPEN</div>}
+      </div>
+      {!unlocked ? <>
+        <div className="status">
+          <h3>Ready for pickup</h3>
+          <div className="muted">Tap unlock when you’re next to the robot. The compartment will open automatically.</div>
+        </div>
+        <div className="code"><div className="muted">Backup code</div><div className="code-num">4281</div><div className="muted">Use if app unlock does not work.</div></div>
+        <button className="cta" onClick={()=>setUnlocked(true)}>Unlock robot</button>
+        <button className="cta secondary">I can’t find the robot</button>
+      </> : <>
+        <div className="status">
+          <h3>Grab your groceries</h3>
+          <div className="muted">Once you have your order, close the compartment to complete delivery.</div>
+        </div>
+        <button className="cta" onClick={next}>I have my order</button>
+      </>}
+    </div>
+  </div></div></div>
+}
+
+function Complete() {
+  return <div className="phone-stage"><div className="phone"><div className="screen">
+    <div className="phone-top"><span>9:41</span><span>5G 🔋</span></div>
+    <div className="phone-title"><h2>Delivery complete</h2><div className="muted">Thanks for trying robot delivery</div></div>
+    <div className="content">
+      <div className="arrival-hero"><div className="big-robot">🥕</div></div>
+      <div className="status"><h3>How was your delivery?</h3><div className="stars">⭐ ⭐ ⭐ ⭐ ⭐</div><textarea placeholder="Leave feedback"></textarea></div>
+      <button className="cta">Submit feedback</button>
+    </div>
+  </div></div></div>
+}
+
+function App() {
+  const [screen,setScreen] = useState("checkout");
+  const order = ["checkout","tracking","unlock","complete"];
+  const labels = {checkout:"Checkout", tracking:"Tracking", unlock:"Unlock", complete:"Complete"};
+  const next = () => setScreen(order[Math.min(order.indexOf(screen)+1, order.length-1)]);
+  return <div>
+    <TopBar/>
+    <div className="wrap">
+      <div className="tabs">{order.map(id=><button key={id} className={"tab "+(screen===id?"active":"")} onClick={()=>setScreen(id)}>{labels[id]}</button>)}</div>
+      {screen==="checkout" && <Checkout next={next}/>}
+      {screen==="tracking" && <Tracking next={next}/>}
+      {screen==="unlock" && <Unlock next={next}/>}
+      {screen==="complete" && <Complete/>}
+    </div>
+  </div>
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
